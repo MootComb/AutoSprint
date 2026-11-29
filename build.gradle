@@ -40,8 +40,16 @@ repositories {
 
 processResources {
     inputs.property 'version', project.version
+    inputs.property 'loader_version_range', project.loader_version_range
+    inputs.property 'neo_version_range', project.neo_version_range
+    inputs.property 'minecraft_version_range', project.minecraft_version_range
     filesMatching('META-INF/neoforge.mods.toml') {
-        expand 'version': project.version
+        expand(
+            'version': project.version,
+            'loader_version_range': project.loader_version_range,
+            'neo_version_range': project.neo_version_range,
+            'minecraft_version_range': project.minecraft_version_range
+        )
     }
 }
 
