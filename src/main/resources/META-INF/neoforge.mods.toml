@@ -1,0 +1,24 @@
+modLoader="javafml"
+loaderVersion="${loader_version_range}"
+license="MIT"
+
+[[mods]]
+modId="autosprint"
+version="${version}"
+displayName="AutoSprint"
+description='''Automatic sprinting toggle. Press N to toggle auto-sprint on/off.'''
+authors="someoneday"
+
+[[dependencies.autosprint]]
+modId="neoforge"
+type="required"
+versionRange="${neo_version_range}"
+ordering="NONE"
+side="CLIENT"
+
+[[dependencies.autosprint]]
+modId="minecraft"
+type="required"
+versionRange="${minecraft_version_range}"
+ordering="NONE"
+side="CLIENT"

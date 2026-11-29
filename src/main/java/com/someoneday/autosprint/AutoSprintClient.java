@@ -1,43 +1,54 @@
 package com.someoneday.autosprint;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.Component;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.common.NeoForge;
 import org.lwjgl.glfw.GLFW;
 
-public class AutoSprintClient implements ClientModInitializer {
-	public static final String MOD_ID = "autosprint";
+@Mod(value = AutoSprintClient.MOD_ID, dist = Dist.CLIENT)
+public class AutoSprintClient {
+    public static final String MOD_ID = "autosprint";
 
-	private static KeyMapping toggleKey;
+    private static KeyMapping toggleKey;
 
-	@Override
-	public void onInitializeClient() {
-		AutoSprintManager.load();
+    public AutoSprintClient(IEventBus modBus) {
+        AutoSprintManager.load();
 
-		toggleKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
-				"key.autosprint.toggle",
-				InputConstants.Type.KEYSYM,
-				GLFW.GLFW_KEY_N,
-				"category.autosprint"
-		));
+        modBus.addListener(this::registerKeys);
+        NeoForge.EVENT_BUS.addListener(this::onClientTick);
+    }
 
-		ClientTickEvents.END_CLIENT_TICK.register(client -> {
-			while (toggleKey.consumeClick()) {
-				boolean enabled = AutoSprintManager.toggle();
-				if (client.player != null) {
-					client.player.displayClientMessage(
-							new TranslatableComponent(enabled
-									? "message.autosprint.enabled"
-									: "message.autosprint.disabled"),
-							true
-					);
-				}
-			}
-			// NOTE: no AutoSprintManager.tick(client) here.
-			// Sprint logic runs from MixinLocalPlayerTickMovement.
-		});
-	}
+    private void registerKeys(RegisterKeyMappingsEvent event) {
+        toggleKey = new KeyMapping(
+                "key.autosprint.toggle",
+                InputConstants.Type.KEYSYM,
+                GLFW.GLFW_KEY_N,
+                "category.autosprint"
+        );
+        event.register(toggleKey);
+    }
+
+    private void onClientTick(ClientTickEvent.Post event) {
+        if (toggleKey == null) return;
+
+        var client = net.minecraft.client.Minecraft.getInstance();
+        while (toggleKey.consumeClick()) {
+            boolean enabled = AutoSprintManager.toggle();
+            if (client.player != null) {
+                client.player.displayClientMessage(
+                        Component.translatable(enabled
+                                ? "message.autosprint.enabled"
+                                : "message.autosprint.disabled"),
+                        true
+                );
+            }
+        }
+        // Sprint logic runs from MixinLocalPlayerTickMovement.
+    }
 }
